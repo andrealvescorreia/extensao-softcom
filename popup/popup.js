@@ -5,6 +5,7 @@ const clienteSatisfeitoSection = document.getElementById(
   "cliente-satisfeito-section",
 );
 const areaPartnerSection = document.getElementById("area-partner-section");
+areaPartnerSection.style.display = "block";
 
 // Verificar URL atual e mostrar/ocultar seções
 chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -12,17 +13,10 @@ chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     const currentUrl = tabs[0].url;
 
     // Mostrar seção Cliente Satisfeito apenas se estiver na página correta
-    if (currentUrl.includes("chat.clientesatisfeito.com.br")) {
+    if (currentUrl.includes("chat")) {
       clienteSatisfeitoSection.style.display = "block";
     } else {
       clienteSatisfeitoSection.style.display = "none";
-    }
-
-    // Mostrar seção Area Partner apenas se estiver na página correta
-    if (currentUrl.includes("areapartner.softcomsistemas.com.br")) {
-      areaPartnerSection.style.display = "block";
-    } else {
-      areaPartnerSection.style.display = "none";
     }
   }
 });
@@ -65,13 +59,20 @@ function handleAction(action, supportedUrl) {
   });
 }
 
-searchButton.addEventListener("click", () => {
-  handleAction("searchButtonClicked", "chat.clientesatisfeito.com.br");
-});
+if (searchButton) {
+  searchButton.addEventListener("click", () => {
+    handleAction("searchButtonClicked", "chat.clientesatisfeito.com.br");
+  });
+}
 
-searchButtonFullName.addEventListener("click", () => {
-  handleAction("searchButtonFullNameClicked", "chat.clientesatisfeito.com.br");
-});
+if (searchButtonFullName) {
+  searchButtonFullName.addEventListener("click", () => {
+    handleAction(
+      "searchButtonFullNameClicked",
+      "chat.clientesatisfeito.com.br",
+    );
+  });
+}
 
 // Menu de opções de botões
 const buttonToggles = {
@@ -126,7 +127,7 @@ setupButtonToggleListeners();
 
 // Gerenciar URL da Area Partner
 const AREA_PARTNER_URL_PRODUCTION =
-  "https://areapartner.softcomsistemas.com.br";
+  "https://portaldofranqueado.softcomsistemas.com.br/";
 const AREA_PARTNER_URL_ALTERNATIVE =
   "http://177.43.232.2:25123/area-partner/public";
 
