@@ -13,6 +13,12 @@ class ChatClientController {
     "toggle-btn-ver-cliente": true,
     "toggle-btn-ver-prospectado": true,
   };
+  buttonTogglePreferences = {
+    btnOcorrencia: "toggle-btn-ocorrencia",
+    btnCheckIn: "toggle-btn-check-in",
+    btnVerCliente: "toggle-btn-ver-cliente",
+    btnVerProspectado: "toggle-btn-ver-prospectado",
+  };
 
   iconImgElement;
   btnOcorrencia;
@@ -36,12 +42,23 @@ class ChatClientController {
   }
 
   init() {
+    chrome.runtime.onMessage.addListener((request) => {
+      if (request.action !== "updateButtonVisibility") return;
+
+      const preferenceKey = this.buttonTogglePreferences[request.buttonId];
+      if (!preferenceKey || typeof request.isEnabled !== "boolean") return;
+
+      this.buttonPreferences[preferenceKey] = request.isEnabled;
+      this.injectIntoHeader();
+    });
+
     this.createIconImgElement();
     this.loadAreaPartnerUrlFromStorage();
     this.observeDarkModeChanges();
     this.createButtonElements();
     this.loadButtonPreferences();
     this.injectIntoHeader();
+    this.applyStyleMode();
   }
 
   loadAreaPartnerUrlFromStorage() {
@@ -233,9 +250,7 @@ class ChatClientController {
   }
 
   isDarkModeActive() {
-    const target = document.body || document.documentElement;
-    if (!target) return false;
-    return target.classList.contains(this.darkModeClass);
+    return true; // temp
   }
   applyStyleMode() {
     const isDarkMode = this.isDarkModeActive();
@@ -273,12 +288,6 @@ class ChatClientController {
 
   async injectIntoHeader() {
     const header = getHTMLElement(this.headerIdentifier);
-    const buttonsContainer = document.createElement("div");
-
-    buttonsContainer.style.cssText = `
-      display: flex;
-      flex-direction: row;
-    `;
 
     if (!header) {
       console.warn("elemento HEADER não encontrado. Tentando novamente em 4s");
@@ -287,7 +296,19 @@ class ChatClientController {
       this.injectIntoHeader();
       return;
     }
-    header.appendChild(buttonsContainer);
+
+    let buttonsContainer = header.querySelector(
+      "#softcom-controller-buttons-container",
+    );
+    if (!buttonsContainer) {
+      buttonsContainer = document.createElement("div");
+      buttonsContainer.id = "softcom-controller-buttons-container";
+      buttonsContainer.style.cssText = `
+        display: flex;
+        flex-direction: row;
+      `;
+      header.appendChild(buttonsContainer);
+    }
 
     // Usar cache de preferências (síncrono)
     const isOcorrenciaEnabled = this.buttonPreferences["toggle-btn-ocorrencia"];

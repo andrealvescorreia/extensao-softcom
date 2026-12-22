@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Extensão SOFTCOM",
-  "version": "2.2.0",
-  "description": "Integração entre ClienteSatisfeito e AreaPartner. Automatiza processos.",
+  "name": "Extensão SOFTCOM Patos",
+  "version": "2.3.0",
+  "description": "Integração entre ferramentas de Chat e AreaPartner. Automatiza processos.",
   "icons": {
     "512": "assets/icon.png",
     "128": "assets/icon128x128.png"
@@ -10,14 +10,15 @@
   "permissions": ["storage"],
   "host_permissions": [
     "https://portaldofranqueado.softcomsistemas.com.br/*",
-    "https://chat.clientesatisfeito.com.br/*"
+    "https://chat.clientesatisfeito.com.br/*",
+    "https://crm.myzchat.com/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "ClienteSatisfeito + AreaPartner SOFTCOM",
+    "default_title": "Extensão SOFTCOM Patos",
     "default_icon": "assets/icon.png"
   },
   "content_scripts": [
@@ -40,6 +41,17 @@
         "chatClientController.js",
         "components/anchor-button.js",
         "chatNovo.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://crm.myzchat.com/*"],
+      "js": [
+        "assets/svgs.js",
+        "components/anchor-button.js",
+        "htmlUtils.js",
+        "chatClientController.js",
+        "content-zchat.js"
       ],
       "run_at": "document_idle"
     },
