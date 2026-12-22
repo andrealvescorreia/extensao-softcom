@@ -5,7 +5,7 @@ function widePanels() {
     width: 100% !important; 
   }
   .panel-body.fixed-height {
-    height: 240px !important;
+    height: 280px !important;
     max-height: 1520px !important;
   }
   body.inspinia  .page-content {
