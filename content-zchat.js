@@ -7,15 +7,10 @@ const chatCounterHeaderXPath = "/html/body/div[2]/div/div/main/div/div[1]";
 const currentAttendantXpath =
   "/html/body/div[2]/div/div/main/div/div[3]/div[1]/div[2]/div[2]/select[2]";
 
-const chatBottomButtonsContainerXPath =
-  "/html/body/div[2]/div/div/main/div/div[3]/div[2]/form/div[2]/div[1]";
-const privateNoteContainerXPath =
-  "/html/body/div[2]/div/div/main/div/div[3]/div[2]/form/div[1]/div";
+const clientModalNotesContainerXPath =
+  "/html/body/div[2]/div/div/main/div/div[4]/div/div[3]/div/div[1]/div[1]/label[6]";
 
-const clientModalInnerContainerXPath =
-  "/html/body/div[2]/div/div/main/div/div[4]/div/div[3]/div/div[1]/div[1]/label[7]";
-
-function adjustChatStyling() {
+function adjustAtendimentoPageStyling() {
   // opcionais (escolha do usuario)
   const header = getElementByXPath(headerXPath);
   if (header) {
@@ -56,18 +51,11 @@ function adjustChatStyling() {
     textArea.classList.add("space-y-0.5");
   }
 
-  const chatBottomButtonsContainer = getElementByXPath(
-    chatBottomButtonsContainerXPath,
-  );
-  if (chatBottomButtonsContainer) {
-    movePrivateNoteContainer(chatBottomButtonsContainer);
-  }
-
   ensureClientModalExtensionButtons();
 }
 
 function ensureClientModalExtensionButtons() {
-  const clientModalHeader = getElementByXPath(clientModalInnerContainerXPath);
+  const clientModalHeader = getElementByXPath(clientModalNotesContainerXPath);
   if (
     !clientModalHeader ||
     clientModalHeader.querySelector("#softcom-extension-buttons-container")
@@ -98,7 +86,7 @@ function ensureClientModalExtensionButtons() {
     clientCodeIdentifier: {
       type: SelectorType.XPATH,
       identifier:
-        "/html/body/div[2]/div/div/main/div/div[4]/div/div[3]/div/div[1]/div[1]/label[7]/div/input",
+        "/html/body/div[2]/div/div/main/div/div[4]/div/div[3]/div/div[1]/div[1]/label[6]/textarea",
     },
     darkModeClass: "dark",
   });
@@ -120,22 +108,6 @@ let lastTextArea;
 let lastCurrentAttendant;
 let privateNoteContainerElement;
 
-function movePrivateNoteContainer(chatBottomButtonsContainer) {
-  const containerAtOriginalPath = getElementByXPath(privateNoteContainerXPath);
-  const privateNoteContainer =
-    containerAtOriginalPath ||
-    (privateNoteContainerElement?.isConnected
-      ? privateNoteContainerElement
-      : null);
-
-  if (!privateNoteContainer) return;
-
-  privateNoteContainerElement = privateNoteContainer;
-  if (!chatBottomButtonsContainer.contains(privateNoteContainer)) {
-    chatBottomButtonsContainer.appendChild(privateNoteContainer);
-  }
-}
-
 function setCurrentAttendantDefault() {
   const currentAttendant = getElementByXPath(currentAttendantXpath);
   if (!currentAttendant || currentAttendant === lastCurrentAttendant) return;
@@ -151,10 +123,10 @@ function setCurrentAttendantDefault() {
   }
 }
 
-function applyChatStylingToCurrentTextArea() {
+function applyAtendimentoPageStylingToCurrentTextArea() {
   lastTextArea = getElementByXPath(textAreaXPath);
   setCurrentAttendantDefault();
-  adjustChatStyling();
+  adjustAtendimentoPageStyling();
 }
 
 function observeTextAreaRemounts() {
@@ -162,16 +134,9 @@ function observeTextAreaRemounts() {
     setCurrentAttendantDefault();
     ensureClientModalExtensionButtons();
 
-    const chatBottomButtonsContainer = getElementByXPath(
-      chatBottomButtonsContainerXPath,
-    );
-    if (chatBottomButtonsContainer) {
-      movePrivateNoteContainer(chatBottomButtonsContainer);
-    }
-
     const textArea = getElementByXPath(textAreaXPath);
     if (textArea && textArea !== lastTextArea) {
-      applyChatStylingToCurrentTextArea();
+      applyAtendimentoPageStylingToCurrentTextArea();
     }
   });
 
@@ -196,7 +161,10 @@ function handleAtendimentoRoute() {
 
   atendimentoRouteActive = true;
   observeTextAreaRemounts();
-  atendimentoTimeout = setTimeout(applyChatStylingToCurrentTextArea, 500);
+  atendimentoTimeout = setTimeout(
+    applyAtendimentoPageStylingToCurrentTextArea,
+    500,
+  );
 }
 
 window.addEventListener("popstate", handleAtendimentoRoute);
