@@ -1,56 +1,14 @@
-const headerXPath = "/html/body/div[2]/div/header";
 const trialNotificationXPath = "/html/body/div[2]/div/div/main/a";
-const chatOuterContainerXPath = "/html/body/div[2]/div/div/main";
-const chatInnerContainerXPath = "/html/body/div[2]/div/div/main/div";
-const textAreaXPath = "/html/body/div[2]/div/div/main/div/div[3]/div[2]/form";
-const chatCounterHeaderXPath = "/html/body/div[2]/div/div/main/div/div[1]";
 const currentAttendantXpath =
-  "/html/body/div[2]/div/div/main/div/div[3]/div[1]/div[2]/div[2]/select[2]";
-
+  "/html/body/div[2]/div/div/main/div/div/div[1]/div[2]/div[2]/select[2]";
 const clientModalNotesContainerXPath =
-  "/html/body/div[2]/div/div/main/div/div[4]/div/div[3]/div/div[1]/div[1]/label[6]";
+  "/html/body/div[2]/div/div/main/div/div[2]/div/div[3]/div/div[1]/div[1]/label[6]";
 
 function adjustAtendimentoPageStyling() {
-  // opcionais (escolha do usuario)
-  const header = getElementByXPath(headerXPath);
-  if (header) {
-    header.style.display = "none";
-  }
   const trialNotificationElement = getElementByXPath(trialNotificationXPath);
   if (trialNotificationElement) {
     trialNotificationElement.style.display = "none";
   }
-  const chatCounterHeader = getElementByXPath(chatCounterHeaderXPath);
-  if (chatCounterHeader) {
-    chatCounterHeader.style.display = "none";
-  }
-
-  // mandatórios (melhorias)
-  if (header) {
-    header.classList.remove("py-3.5");
-    header.classList.add("py-1.5");
-  }
-
-  const chatOuterContainer = getElementByXPath(chatOuterContainerXPath);
-  if (chatOuterContainer) {
-    chatOuterContainer.classList.remove("p-6");
-    chatOuterContainer.classList.add("p-2");
-  }
-
-  const chatInnerContainer = getElementByXPath(chatInnerContainerXPath);
-  if (chatInnerContainer) {
-    chatInnerContainer.classList.add("h-full");
-  }
-
-  const textArea = getElementByXPath(textAreaXPath);
-  if (textArea) {
-    textArea.classList.remove("py-4");
-    textArea.classList.add("py-1");
-
-    textArea.classList.remove("space-y-3");
-    textArea.classList.add("space-y-0.5");
-  }
-
   ensureClientModalExtensionButtons();
 }
 
@@ -76,17 +34,17 @@ function ensureClientModalExtensionButtons() {
     clientNameIdentifier: {
       type: SelectorType.XPATH,
       identifier:
-        "/html/body/div[2]/div/div/main/div/div[3]/div[2]/div[1]/div[1]/div[1]/div/h2/span/span",
+        "/html/body/div[2]/div/div/main/div/div/div[2]/div[1]/div[1]/div[1]/div/div[1]/h2/span/span",
     },
     clientPhoneIdentifier: {
       type: SelectorType.XPATH,
       identifier:
-        "/html/body/div[2]/div/div/main/div/div[3]/div[2]/div[1]/div[1]/div[1]/div/div/span[1]",
+        "/html/body/div[2]/div/div/main/div/div/div[2]/div[1]/div[1]/div[1]/div/div[2]/span[1]",
     },
     clientCodeIdentifier: {
       type: SelectorType.XPATH,
       identifier:
-        "/html/body/div[2]/div/div/main/div/div[4]/div/div[3]/div/div[1]/div[1]/label[6]/textarea",
+        "/html/body/div[2]/div/div/main/div/div[2]/div/div[3]/div/div[1]/div[1]/label[6]/textarea",
     },
     darkModeClass: "dark",
   });
@@ -103,7 +61,7 @@ function isAtendimentoPage() {
 
 let atendimentoTimeout;
 let atendimentoRouteActive = false;
-let textAreaObserver;
+let clientModalObserver;
 let lastTextArea;
 let lastCurrentAttendant;
 let privateNoteContainerElement;
@@ -123,34 +81,14 @@ function setCurrentAttendantDefault() {
   }
 }
 
-function applyAtendimentoPageStylingToCurrentTextArea() {
-  lastTextArea = getElementByXPath(textAreaXPath);
-  setCurrentAttendantDefault();
-  adjustAtendimentoPageStyling();
-}
-
-function observeTextAreaRemounts() {
-  textAreaObserver = new MutationObserver(() => {
-    setCurrentAttendantDefault();
-    ensureClientModalExtensionButtons();
-
-    const textArea = getElementByXPath(textAreaXPath);
-    if (textArea && textArea !== lastTextArea) {
-      applyAtendimentoPageStylingToCurrentTextArea();
-    }
-  });
-
-  textAreaObserver.observe(document.body, { childList: true, subtree: true });
-}
-
 function handleAtendimentoRoute() {
   const isActive = isAtendimentoPage();
 
   if (!isActive) {
     clearTimeout(atendimentoTimeout);
-    textAreaObserver?.disconnect();
-    textAreaObserver = null;
-    lastTextArea = null;
+    clientModalObserver?.disconnect();
+    clientModalObserver = null;
+
     lastCurrentAttendant = null;
     privateNoteContainerElement = null;
     atendimentoRouteActive = false;
@@ -160,11 +98,18 @@ function handleAtendimentoRoute() {
   if (atendimentoRouteActive) return;
 
   atendimentoRouteActive = true;
-  observeTextAreaRemounts();
-  atendimentoTimeout = setTimeout(
-    applyAtendimentoPageStylingToCurrentTextArea,
-    500,
-  );
+  clientModalObserver = new MutationObserver(() => {
+    ensureClientModalExtensionButtons();
+  });
+  clientModalObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
+
+  atendimentoTimeout = setTimeout(() => {
+    setCurrentAttendantDefault();
+    adjustAtendimentoPageStyling();
+  }, 500);
 }
 
 window.addEventListener("popstate", handleAtendimentoRoute);
