@@ -148,6 +148,11 @@ const ocorrenciaPredefinitions = [
     faq: "8204",
     group: "Módulos Softcom",
   },
+  {
+    name: " BOLETO (INTEGRAÇÃO BANCÁRIA)",
+    faq: "4003",
+    group: "Módulos Softcom",
+  },
 
   {
     name: "Instalação Etiquetadora",
